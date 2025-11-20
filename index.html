@@ -1,0 +1,141 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To-Do List</title>
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#111;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+.card{
+  width:320px;
+  background:#1c1c1c;
+  padding:16px;
+  border-radius:8px;
+}
+h1{margin:0 0 10px 0;font-size:20px}
+p.sub{margin:0 0 10px 0;font-size:13px;color:#bbb}
+.row{display:flex;gap:6px}
+input{
+  flex:1;
+  padding:8px;
+  border-radius:5px;
+  border:1px solid #333;
+  background:#000;
+  color:white;
+}
+button{
+  padding:8px 10px;
+  border:none;
+  background:#28a745;
+  color:white;
+  border-radius:5px;
+  cursor:pointer;
+}
+ul{list-style:none;padding:0;margin-top:10px}
+li{
+  background:#222;
+  padding:8px;
+  border-radius:5px;
+  margin-bottom:6px;
+  display:flex;
+  justify-content:space-between;
+}
+li.done{text-decoration:line-through;opacity:0.6}
+.controls{display:flex;gap:6px;margin-top:10px}
+.link{
+  background:#333;
+  padding:6px;
+  border:none;
+  border-radius:5px;
+  color:#ccc;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Simple To-Do List</h1>
+  <p class="sub">Add, complete, and delete your tasks easily.</p>
+
+  <div class="row">
+    <input id="input" placeholder="Type a task...">
+    <button id="addBtn">Add</button>
+  </div>
+
+  <ul id="list"></ul>
+
+  <div class="controls">
+    <button class="link" id="sample">Sample</button>
+    <button class="link" id="clearCompleted">Clear Done</button>
+    <button class="link" id="clearAll">Clear All</button>
+  </div>
+</div>
+
+<script>
+const input = document.getElementById("input");
+const addBtn = document.getElementById("addBtn");
+const listEl = document.getElementById("list");
+
+const KEY = "simpletodo";
+let tasks = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+function save(){localStorage.setItem(KEY, JSON.stringify(tasks));}
+
+function render(){
+  listEl.innerHTML = "";
+  tasks.forEach((t,i)=>{
+    const li = document.createElement("li");
+    li.className = t.done ? "done" : "";
+    li.innerHTML = `
+      <span onclick="toggle(${i})">${t.text}</span>
+      <span>
+        <button onclick="toggle(${i})">✓</button>
+        <button onclick="removeTask(${i})">🗑</button>
+      </span>`;
+    listEl.appendChild(li);
+  });
+  save();
+}
+
+function addTask(){
+  const text = input.value.trim();
+  if(!text) return;
+  tasks.unshift({text, done:false});
+  input.value="";
+  render();
+}
+
+function toggle(i){tasks[i].done=!tasks[i].done;render();}
+function removeTask(i){tasks.splice(i,1);render();}
+
+document.getElementById("sample").onclick = ()=>{
+  ["Study", "Exercise", "Read book"].forEach(t=>tasks.unshift({text:t,done:false}));
+  render();
+};
+
+document.getElementById("clearCompleted").onclick = ()=>{
+  tasks = tasks.filter(t=>!t.done);
+  render();
+};
+
+document.getElementById("clearAll").onclick = ()=>{
+  if(confirm("Delete all tasks?")) tasks = [];
+  render();
+};
+
+addBtn.onclick = addTask;
+input.onkeydown = e => { if(e.key==="Enter") addTask(); };
+
+render();
+</script>
+</body>
+</html>
